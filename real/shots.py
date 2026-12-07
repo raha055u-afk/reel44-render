@@ -83,7 +83,7 @@ def sky_night_fire():
     return rk.world_grad((0.03, 0.01, 0.02), (0.55, 0.12, 0.03), (0.08, 0.02, 0.01), 1.0, ((1.2, 0.3, 0.05), 6), (0, 1, 0.05))
 
 
-def kailash(loc=(0, 0, 0), h=60, r=40, seed=2):
+def kailash(loc=(0, 0, 0), h=60, r=40, seed=2, snow=0.78):
     bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=r, depth=h, location=(loc[0], loc[1], loc[2] + h / 2))
     m = bpy.context.object; m.name = 'kailash'
     m.rotation_euler.z = R(12)
@@ -115,8 +115,8 @@ def kailash(loc=(0, 0, 0), h=60, r=40, seed=2):
         n = N.new('ShaderNodeMath'); n.operation = 'ADD'; L.new(a, n.inputs[0]); L.new(b2, n.inputs[1]); return n.outputs[0]
     f = add(add(mul(nz.outputs['Fac'], 0.55), mul(sepo.outputs['Z'], 0.6)), mul(sep.outputs['Z'], 0.5))
     ramp = N.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.78; ramp.color_ramp.elements[0].color = (0.07, 0.06, 0.06, 1)
-    ramp.color_ramp.elements[1].position = 0.86; ramp.color_ramp.elements[1].color = (0.92, 0.95, 1.0, 1)
+    ramp.color_ramp.elements[0].position = snow; ramp.color_ramp.elements[0].color = (0.07, 0.065, 0.065, 1)
+    ramp.color_ramp.elements[1].position = snow + 0.08; ramp.color_ramp.elements[1].color = (0.92, 0.95, 1.0, 1)
     L.new(f, ramp.inputs[0])
     L.new(ramp.outputs[0], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = 0.65
@@ -375,13 +375,13 @@ def S11(sh):
     """Extreme low angle: Ravan heaves Kailash overhead, rocks rain down."""
     rk.world_hdri('kloofendal_48d_partly_cloudy_puresky', 0.5, 30, (0.7, 0.75, 0.95), 0.6)
     rv = rk.imp('ravanan', height=7.0, loc=(0, 6, 0), rz=R(180))
-    k = kailash((0, 9, 0), 22, 12, 3)
-    ground(2000, rk.m_pbr('snowg2', (0.8, 0.84, 0.92), 0.6), 0)
+    k = kailash((0, 9, 0), 22, 12, 3, snow=0.52)
+    ground(2000, rk.m_pbr('snowg2', (0.5, 0.54, 0.62), 0.7), 0)
     rk.key(k, 'location', [(1, Vector((0, 9, 18.2))), (sh, Vector((0, 9, 19.6)))])
     rk.key(k, 'rotation_euler', [(1, Vector((0, 0, R(12)))), (sh, Vector((R(-5), R(4), R(14))))])
     rocks_fall((0, 8, 7.4), (14, 10), 140, (1, sh), 0.3)
-    rk.sun((30, 0, 180), 3, (0.85, 0.9, 1))
-    rk.light('AREA', (2.5, -3, 1.5), (0, 6, 4), 900, (1, 0.35, 0.15), 3)
+    rk.sun((30, 0, 180), 2.2, (0.85, 0.9, 1))
+    rk.light('AREA', (2.5, -3, 1.5), (0, 6, 4), 500, (1, 0.55, 0.35), 3)
     rk.light('AREA', (0, -4, 12), (0, 9, 7), 1500, (0.8, 0.85, 1.0), 8)
     cam = rk.camera(18)
     t = rk.tgt((0, 7, 10.5)); rk.track(cam, t)
@@ -481,7 +481,7 @@ def S15(sh):
     rk.world_hdri('belfast_sunset_puresky', 0.5, 160, (0.9, 0.6, 0.55), 0.55)
     eg = rk.imp('eagle', width=7.0, loc=(0, 0, 0))
     cut = int(sh * 0.45)
-    rk.key(eg, 'location', [(1, Vector((0, 40, 20))), (cut, Vector((0, 1.0, 1.0)))], 'LINEAR')
+    rk.key(eg, 'location', [(1, Vector((-2, 13, 6))), (cut, Vector((0, 1.0, 1.0)))], 'LINEAR')
     rk.key(eg, 'rotation_euler', [(1, Vector((R(35), 0, R(180)))), (cut, Vector((R(10), R(20), R(180))))])
     dark = rk.m_pbr('rathwood', (0.05, 0.03, 0.025), 0.6, 0.2)
     ch = rk.imp('chariot', height=3.0, loc=(0, 200, 0), rz=R(-90))
@@ -505,7 +505,7 @@ def S15(sh):
     cam = rk.camera(24, 3, None)
     t = rk.tgt((0, 0, 1)); rk.track(cam, t); cam.data.dof.focus_object = eg
     rk.key(cam, 'location', [(1, Vector((0.5, -4, 0.5))), (cut, Vector((0.5, -4.5, 0.5))), (cut + 1, Vector((3.2, 195, 1.2))), (sh, Vector((3.4, 195.6, 1.0)))], 'CONSTANT')
-    rk.key(t, 'location', [(1, Vector((0, 20, 8))), (cut, Vector((0, 0, 1))), (cut + 1, Vector((0.6, 199, 0.8))), (sh, Vector((1, 198.5, 0.3)))], 'CONSTANT')
+    rk.key(t, 'location', [(1, Vector((-1.5, 12, 5.2))), (cut, Vector((0, 0, 1))), (cut + 1, Vector((0.6, 199, 0.8))), (sh, Vector((1, 198.5, 0.3)))], 'CONSTANT')
     for o in (cam, t):
         for fc in o.animation_data.action.fcurves:
             for kp in fc.keyframe_points:
