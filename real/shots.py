@@ -556,10 +556,11 @@ def S17(sh):
     hn = rk.imp('hanuman', height=2.9, loc=(2.9, -5.3, dz), rz=R(25))
     rk.sun((80, 0, 200), 3.5, (1, 0.78, 0.5))
     rk.light('AREA', (0, -14, 6), (0, -5, 2.5), 3000, (1, 0.8, 0.6), 6)
-    cam = rk.camera(28, 4, None)
-    t = rk.tgt((0.6, -5.6, dz + 1.7)); rk.track(cam, t); cam.data.dof.focus_object = t
-    rk.key(cam, 'location', [(1, Vector((0.5, -11.5, dz + 1.9))), (sh, Vector((2.5, -21, dz + 7)))])
-    rk.key(t, 'location', [(1, Vector((0.6, -5.6, dz + 1.7))), (sh, Vector((0, -2, dz + 2)))])
+    cam = rk.camera(32, 4, None)
+    t = rk.tgt((0.9, -5.6, dz + 1.5)); rk.track(cam, t); cam.data.dof.focus_object = t
+    h = int(sh * 0.42)
+    rk.key(cam, 'location', [(1, Vector((0.6, -11.0, dz + 1.3))), (h, Vector((1.1, -11.8, dz + 1.5))), (sh, Vector((2.5, -24, dz + 8)))])
+    rk.key(t, 'location', [(1, Vector((0.9, -5.6, dz + 1.5))), (h, Vector((0.9, -5.6, dz + 1.6))), (sh, Vector((0, -2, dz + 3)))])
     rk.comp(0.6, 1.0, 0.3, mist=(40, 600, (1.0, 0.8, 0.62), 0.5))
 
 
