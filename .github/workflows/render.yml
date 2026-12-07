@@ -54,7 +54,7 @@ jobs:
           grep -E "Error|Traceback" render.log | grep -v EGL | head -20 || true
           grep -E "^Time:" render.log | tail -3 || true
           mkdir -p out/$SID && cp /home/user/.cache/rtmp/$SID/*.jpg out/$SID/ 2>/dev/null || true
-          find out/$SID -size -5k -delete
+          find out/$SID -type f -size -5k -delete
           echo "frames $(ls out/$SID | wc -l) secs $(( $(date +%s)-start ))"
           cp render.log out/log_${SID}_${FR0}.txt
       - uses: actions/upload-artifact@v4
