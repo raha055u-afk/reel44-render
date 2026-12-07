@@ -83,6 +83,29 @@ def sky_night_fire():
     return rk.world_grad((0.03, 0.01, 0.02), (0.55, 0.12, 0.03), (0.08, 0.02, 0.01), 1.0, ((1.2, 0.3, 0.05), 6), (0, 1, 0.05))
 
 
+def terrain_snow(km):
+    bpy.ops.mesh.primitive_plane_add(size=600, location=(0, 150, -1.2))
+    g = bpy.context.object; g.name = 'terrain'
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.subdivide(number_cuts=150); bpy.ops.object.mode_set(mode='OBJECT')
+    t1 = bpy.data.textures.new('tt', 'CLOUDS'); t1.noise_scale = 9; t1.noise_depth = 5
+    d = g.modifiers.new('d', 'DISPLACE'); d.texture = t1; d.strength = 3.0; d.texture_coords = 'GLOBAL'; d.mid_level = 0.7
+    for p in g.data.polygons:
+        p.use_smooth = True
+    mt, N, L = rk.nodes_mat('snowfield')
+    b = N['Principled BSDF']
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.35; nz.inputs['Detail'].default_value = 12; nz.inputs['Roughness'].default_value = 0.65
+    rp = N.new('ShaderNodeValToRGB')
+    rp.color_ramp.elements[0].position = 0.38; rp.color_ramp.elements[0].color = (0.42, 0.46, 0.56, 1)
+    rp.color_ramp.elements[1].position = 0.62; rp.color_ramp.elements[1].color = (0.9, 0.93, 1.0, 1)
+    L.new(nz.outputs['Fac'], rp.inputs[0]); L.new(rp.outputs[0], b.inputs['Base Color'])
+    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 3.0; n2.inputs['Detail'].default_value = 8
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.9
+    L.new(n2.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    b.inputs['Roughness'].default_value = 0.55
+    g.data.materials.append(mt)
+    return g
+
+
 def kailash(loc=(0, 0, 0), h=60, r=40, seed=2, snow=0.78):
     bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=r, depth=h, location=(loc[0], loc[1], loc[2] + h / 2))
     m = bpy.context.object; m.name = 'kailash'
@@ -374,17 +397,19 @@ def hide_wedge(cam_deg, wedge_deg):
 def S11(sh):
     """Extreme low angle: Ravan heaves Kailash overhead, rocks rain down."""
     rk.world_hdri('kloofendal_48d_partly_cloudy_puresky', 0.5, 30, (0.7, 0.75, 0.95), 0.6)
-    rv = rk.imp('ravanan', height=7.0, loc=(0, 6, 0), rz=R(180))
+    rv = rk.imp('ravanan', height=7.0, loc=(0, 6, 0), rz=0)
     k = kailash((0, 9, 0), 22, 12, 3, snow=0.52)
-    ground(2000, rk.m_pbr('snowg2', (0.5, 0.54, 0.62), 0.7), 0)
+    terrain_snow(k)
+    for (x, y, h, r, sd) in ((-75, 120, 60, 48, 5), (70, 135, 66, 50, 7), (-10, 190, 100, 75, 9), (130, 175, 55, 45, 11), (-140, 170, 62, 52, 13)):
+        pk = kailash((x, y, -h * 0.12), h, r, sd, snow=0.8); pk.rotation_euler.z = R(sd * 23)
     rk.key(k, 'location', [(1, Vector((0, 9, 18.2))), (sh, Vector((0, 9, 19.6)))])
-    rk.key(k, 'rotation_euler', [(1, Vector((0, 0, R(12)))), (sh, Vector((R(-5), R(4), R(14))))])
+    rk.key(k, 'rotation_euler', [(1, Vector((R(30), 0, R(12)))), (sh, Vector((R(24), R(4), R(14))))])
     rocks_fall((0, 8, 7.4), (14, 10), 140, (1, sh), 0.3)
     rk.sun((30, 0, 180), 2.2, (0.85, 0.9, 1))
     rk.light('AREA', (2.5, -3, 1.5), (0, 6, 4), 500, (1, 0.55, 0.35), 3)
     rk.light('AREA', (0, -4, 12), (0, 9, 7), 1500, (0.8, 0.85, 1.0), 8)
     cam = rk.camera(18)
-    t = rk.tgt((0, 7, 10.5)); rk.track(cam, t)
+    t = rk.tgt((0, 7, 12.5)); rk.track(cam, t)
     rk.key(cam, 'location', [(1, Vector((1.8, -3.6, 0.3))), (sh, Vector((1.2, -4.4, 0.25)))])
     rk.shake(cam, 0.06, 4, 3, 0.01)
     rk.comp(0.6, 1.0, 0.4, mist=(10, 150, (0.7, 0.75, 0.9), 0.5))
