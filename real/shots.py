@@ -393,7 +393,7 @@ def S11(sh):
 def S12(sh):
     rk.world_hdri('kloofendal_48d_partly_cloudy_puresky', 0.5, 30, (0.8, 0.85, 1.0), 0.7)
     k = kailash((0, 40, -10), 40, 28, 3)
-    sv = rk.imp('shiva', height=50, loc=(0, 40, 28.5), rz=R(0))
+    sv = rk.imp('shiva', height=140, loc=(0, 40, 28.5), rz=R(0))
     sv.parent = k; sv.matrix_parent_inverse = k.matrix_world.inverted()
     snow = rk.m_pbr('snowg', (0.85, 0.88, 0.95), 0.6)
     ground(2000, snow, -10)
@@ -433,9 +433,14 @@ def S14(sh):
     dark = rk.m_pbr('rathwood', (0.05, 0.03, 0.025), 0.6, 0.2)
     ch = rk.imp('chariot', length := None) if False else rk.imp('chariot', height=3.0, loc=(0, 0, 0), rz=R(-90))
     strip_chariot(ch, dark, None, None)
+    for o in rk.meshes(ch):
+        if 'Bezier' in o.name: o.hide_render = True
+    bpy.context.view_layer.update()
+    _mn, _mx = rk.bbox([o for o in rk.meshes(ch) if 'Horse' not in o.name and 'Bezier' not in o.name])
+    fx = _mx.x
     # donkeys
     random.seed(2)
-    for i, (dx, dy) in enumerate([(2.05, -0.55), (2.05, 0.55), (3.5, -0.55), (3.5, 0.55)]):
+    for i, (dx, dy) in enumerate([(fx + 0.75, -0.55), (fx + 0.75, 0.55), (fx + 2.25, -0.55), (fx + 2.25, 0.55)]):
         dn = rk.imp('donkey', height=1.5, loc=(dx, dy, 0), rz=R(0))
         arm = [o for o in bpy.data.objects if o.type == 'ARMATURE' and o.animation_data is None or (o.type == 'ARMATURE' and o.parent and o.parent.parent == dn)]
         for o in bpy.data.objects:
@@ -446,7 +451,7 @@ def S14(sh):
             if o.name.startswith('Icosphere'):
                 o.hide_render = True
         dn.parent = ch; dn.matrix_parent_inverse = ch.matrix_world.inverted()
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=4.2, location=(2.6, 0, 0.85), rotation=(0, R(90), 0))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=2.9, location=(fx + 1.3, 0, 0.8), rotation=(0, R(90), 0))
     pole = bpy.context.object; pole.data.materials.append(dark)
     pole.parent = ch; pole.matrix_parent_inverse = ch.matrix_world.inverted()
     grp = ch
@@ -456,8 +461,8 @@ def S14(sh):
     rk.sun((80, 0, 160), 2.5, (1, 0.5, 0.35))
     rk.light('AREA', (0, -10, 34), (0, 0, 31), 4000, (0.6, 0.6, 1.0), 10)
     cam = rk.camera(40, 5.6, 8.6)
-    gx = lambda f: -6 + 16 * (f - 1) / (sh - 1) + 1.7
-    rk.key(cam, 'location', [(1, Vector((gx(1) - 1.2, -8.4, 30.6))), (sh, Vector((gx(sh) + 1.0, -8.0, 30.9)))], 'LINEAR')
+    gx = lambda f: -6 + 16 * (f - 1) / (sh - 1) + fx + 0.45
+    rk.key(cam, 'location', [(1, Vector((gx(1) - 1.0, -7.0, 30.6))), (sh, Vector((gx(sh) + 0.8, -6.6, 30.9)))], 'LINEAR')
     t = rk.tgt((0, 0, 31)); rk.track(cam, t)
     rk.key(t, 'location', [(1, Vector((gx(1), 0, 31.5))), (sh, Vector((gx(sh), 0, 31.6)))], 'LINEAR')
     rk.shake(cam, 0.08, 2.5, 4)
