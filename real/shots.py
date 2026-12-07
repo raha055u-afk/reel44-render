@@ -491,11 +491,13 @@ def S15(sh):
     dark = rk.m_pbr('rathwood', (0.05, 0.03, 0.025), 0.6, 0.2)
     ch = rk.imp('chariot', height=3.0, loc=(0, 200, 0), rz=R(-90))
     strip_chariot(ch, dark, None, None)
+    for o in rk.meshes(ch):
+        if 'Bezier' in o.name: o.hide_render = True
     rk.key(ch, 'location', [(1, Vector((0, 200, 0))), (cut, Vector((0, 200, 0))), (cut + 1, Vector((0, 200, 0))), (sh, Vector((0.6, 200, -0.8)))])
     rk.key(ch, 'rotation_euler', [(cut + 1, Vector((0, 0, R(-90)))), (sh, Vector((R(25), R(-15), R(-90))))])
     # broken wheel
     bpy.ops.mesh.primitive_torus_add(major_radius=0.9, minor_radius=0.08, location=(0, 199, 0.9), rotation=(R(90), 0, 0))
-    wh = bpy.context.object; wh.data.materials.append(dark)
+    wh = bpy.context.object; wh.data.materials.append(dark); wh.hide_render = True
     rk.key(wh, 'location', [(cut + 1, Vector((1.2, 198.8, 0.9))), (sh, Vector((3.5, 197, -1.5)))])
     rk.key(wh, 'rotation_euler', [(cut + 1, Vector((R(90), 0, 0))), (sh, Vector((R(150), R(200), 0)))])
     random.seed(4)
@@ -515,6 +517,9 @@ def S15(sh):
         for fc in o.animation_data.action.fcurves:
             for kp in fc.keyframe_points:
                 kp.interpolation = 'LINEAR' if kp.co[0] in (1, cut + 1) else 'CONSTANT'
+    cam.data.lens = 24; cam.data.keyframe_insert('lens', frame=cut)
+    cam.data.lens = 50; cam.data.keyframe_insert('lens', frame=cut + 1)
+    for kp in cam.data.animation_data.action.fcurves[0].keyframe_points: kp.interpolation = 'CONSTANT'
     rk.shake(cam, 0.05, 5, 6)
     rk.comp(0.6, 1.0, 0.45)
 
